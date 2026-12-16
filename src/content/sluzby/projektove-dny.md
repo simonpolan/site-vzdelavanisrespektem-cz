@@ -3,6 +3,8 @@ title: Projektové dny
 order: 4
 summary: Tematické dny pro děti, kde si mohou vyzkoušet nejrůznější pokusy a věnovat se jednomu tématu intenzivně a prakticky.
 price: 300 Kč
+icon: flask
+tint: yellow
 place: Rakovník a okolí
 primary:
   label: Zúčastnit se

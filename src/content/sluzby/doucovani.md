@@ -3,6 +3,8 @@ title: Doučování
 order: 6
 summary: Individuální doučování pro všechny, kteří potřebují jiný přístup.
 price: od 500 Kč
+icon: bulb
+tint: lilac
 place: U mě ve třídě nebo online
 primary:
   label: Mám zájem o doučování

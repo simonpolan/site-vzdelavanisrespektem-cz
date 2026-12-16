@@ -1,23 +1,73 @@
 @import '@fontsource-variable/playfair-display';
 @import '@fontsource-variable/playfair-display/wght-italic.css';
 
+/*
+  Georgia scaled to Playfair's width and height (measured on the site's headings), used until
+  Playfair loads so the swap doesn't move any text. Regular, semi-bold and italic differ.
+*/
+@font-face {
+  font-family: 'Playfair Fallback';
+  src: local('Georgia');
+  font-weight: 400;
+  font-style: normal;
+  size-adjust: 100.95%;
+  ascent-override: 106.98%;
+  descent-override: 24.76%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Playfair Fallback';
+  src: local('Georgia Bold'), local('Georgia-Bold');
+  font-weight: 600 700;
+  font-style: normal;
+  size-adjust: 88.37%;
+  ascent-override: 122.22%;
+  descent-override: 28.29%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Playfair Fallback';
+  src: local('Georgia Italic'), local('Georgia-Italic');
+  font-weight: 400;
+  font-style: italic;
+  size-adjust: 94.9%;
+  ascent-override: 113.8%;
+  descent-override: 26.34%;
+  line-gap-override: 0%;
+}
+
 :root {
   --color-background: #ffffff;
-  --color-surface: #faf9fc;
+  --color-surface: #faf8fb;
   --color-text: #232125;
   --color-text-muted: #5d5a62;
   /* Black of the logo and of Lucie's outfit in the hero photo. */
   --color-accent: #1b1a1d;
   --color-accent-text: #ffffff;
-  --color-border: #e2e0e8;
+  --color-border: #e8e5ec;
   /* Matches the light grey background of the hero photo. */
   --color-hero-background: #f0eff6;
   /* Rose gold of the laptop in the hero photo. */
   --color-highlight: #a9795f;
-  --font-serif: 'Playfair Display Variable', Georgia, serif;
-  --content-width: 68rem;
-  --text-width: 42rem;
-  --radius: 0.75rem;
+  /* Deeper rose gold for white text on it (4.8:1 contrast). */
+  --color-highlight-strong: #95684f;
+  /* Pastels from the old site's service tiles, one per service card. */
+  --tint-blue: #e1eef8;
+  --tint-pink: #fbe6ea;
+  --tint-yellow: #fcf2d2;
+  --tint-mint: #def2e8;
+  --tint-lilac: #ece6f7;
+  --tint-peach: #fde8dc;
+  --font-serif: 'Playfair Display Variable', 'Playfair Fallback', Georgia, serif;
+  --content-width: 70rem;
+  --text-width: 40rem;
+  --radius: 1.5rem;
+  --section-space: clamp(3rem, 6vw, 5rem);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Lets <details> animate to its natural height. */
+  interpolate-size: allow-keywords;
 }
 
 *,
@@ -27,14 +77,9 @@
 }
 
 html {
-  scroll-behavior: smooth;
-  scroll-padding-top: 1rem;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
+  scroll-padding-top: 5rem;
+  /* No double-tap zoom; pinch zoom is blocked in Layout.astro. */
+  touch-action: manipulation;
 }
 
 body {
@@ -43,7 +88,7 @@ body {
   color: var(--color-text);
   font-family: system-ui, sans-serif;
   font-size: 1.125rem;
-  line-height: 1.6;
+  line-height: 1.7;
 }
 
 h1,
@@ -52,16 +97,16 @@ h3 {
   margin: 0 0 1rem;
   font-family: var(--font-serif);
   font-weight: 600;
-  line-height: 1.2;
+  line-height: 1.15;
   text-wrap: balance;
 }
 
 h1 {
-  font-size: clamp(2.25rem, 6vw, 3.75rem);
+  font-size: clamp(2.5rem, 6.5vw, 4.25rem);
 }
 
 h2 {
-  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  font-size: clamp(2rem, 4.5vw, 3rem);
 }
 
 h3 {
@@ -89,20 +134,28 @@ summary:focus-visible {
 .container {
   max-width: var(--content-width);
   margin-inline: auto;
-  padding-inline: 1.25rem;
+  padding-inline: 1.5rem;
 }
 
 section {
-  padding-block: 4rem;
-  border-top: 1px solid var(--color-border);
+  padding-block: var(--section-space);
+}
+
+.section--tinted {
+  background: var(--color-surface);
+}
+
+.section-heading {
+  position: relative;
+  margin-block-end: 2.25rem;
 }
 
 .eyebrow {
-  margin: 0 0 0.5rem;
+  margin: 0 0 0.75rem;
   color: var(--color-highlight);
   font-size: 0.875rem;
   font-weight: 600;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 
@@ -114,7 +167,7 @@ section {
 
 .button {
   display: inline-block;
-  padding: 0.75rem 1.5rem;
+  padding: 0.85rem 1.75rem;
   border: 1px solid var(--color-accent);
   border-radius: 999px;
   background: var(--color-accent);
@@ -129,20 +182,64 @@ section {
 }
 
 .button:hover {
-  border-color: var(--color-highlight);
+  transform: translateY(-2px);
+  box-shadow: 0 0.5rem 1.25rem rgb(27 26 29 / 0.12);
 }
 
-.decor-strip {
-  display: block;
-  width: 100%;
-  height: 0.75rem;
-  object-fit: cover;
-  object-position: right center;
-  border-radius: 999px;
+/* Hand-drawn decorations (src/components/Doodle.astro). */
+.doodle {
+  color: var(--color-highlight);
+  pointer-events: none;
+}
+
+/* Motion only for people who haven't asked their system to reduce it. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    transition: opacity 0.5s ease-out;
+  }
+
+  .button {
+    transition:
+      transform 0.3s var(--ease-out),
+      box-shadow 0.3s var(--ease-out);
+  }
+
+  /* Fade-up for content as it scrolls into view; browsers without scroll timelines just show it. */
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(2rem);
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes float {
+  50% {
+    transform: translateY(-0.5rem) rotate(6deg);
+  }
 }
 
 .skip-link {
   position: absolute;
+  z-index: 20;
   inset-block-start: 0;
   inset-inline-start: 0;
   padding: 0.5rem 1rem;

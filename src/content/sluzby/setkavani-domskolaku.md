@@ -3,6 +3,8 @@ title: Setkávání domškoláků
 order: 3
 summary: Setkání je vhodné pro děti i rodiče, kteří se rozhodli vzdělávat své děti doma.
 price: 400 Kč pro celou rodinu
+icon: people
+tint: mint
 place: Rakovník a blízké okolí
 primary:
   label: Chci přijít na setkání

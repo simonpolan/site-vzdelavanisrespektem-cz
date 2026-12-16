@@ -1,6 +1,8 @@
 ---
 import { getImage } from 'astro:assets';
 import '../styles/global.css';
+import headingFontLatinExt from '@fontsource-variable/playfair-display/files/playfair-display-latin-ext-wght-normal.woff2?url';
+import headingFontLatin from '@fontsource-variable/playfair-display/files/playfair-display-latin-wght-normal.woff2?url';
 import heroPhoto from '../assets/lucie-polanova.webp';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
@@ -35,7 +37,7 @@ const socialImageAlt = `${SITE_AUTHOR} drží notebook s logem ${SITE_NAME}`;
 <html lang="cs">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     {HIDE_FROM_SEARCH && <meta name="robots" content="noindex" />}
@@ -54,6 +56,48 @@ const socialImageAlt = `${SITE_AUTHOR} drží notebook s logem ${SITE_NAME}`;
     <meta property="og:image:height" content={String(SOCIAL_IMAGE_HEIGHT)} />
     <meta property="og:image:alt" content={socialImageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preload" href={headingFontLatin} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={headingFontLatinExt} as="font" type="font/woff2" crossorigin />
+    <!--
+      The page stays hidden until the heading font and the image marked data-wait-for are ready,
+      so text and photo never jump in one after the other. After 3 s it shows regardless.
+    -->
+    <style is:inline>
+      .is-waiting body {
+        opacity: 0;
+      }
+    </style>
+    <script is:inline>
+      (() => {
+        const root = document.documentElement;
+        const FALLBACK_MS = 3000;
+        const HEADING_FONT = '600 1em "Playfair Display Variable"';
+        const show = () => root.classList.remove('is-waiting');
+        root.classList.add('is-waiting');
+        setTimeout(show, FALLBACK_MS);
+        // Some browsers (iOS) get here before the stylesheet declaring the font has loaded,
+        // and asking for an unknown font succeeds at once, so wait for the stylesheets first.
+        const stylesheetsReady = () =>
+          Promise.all(
+            [...document.querySelectorAll('link[rel="stylesheet"]')].map((link) =>
+              link.sheet
+                ? null
+                : new Promise((resolve) => {
+                    link.addEventListener('load', resolve, { once: true });
+                    link.addEventListener('error', resolve, { once: true });
+                  }),
+            ),
+          );
+        document.addEventListener('DOMContentLoaded', () => {
+          const image = document.querySelector('img[data-wait-for]');
+          const imageReady = image ? image.decode().catch(() => {}) : Promise.resolve();
+          const fontReady = stylesheetsReady().then(() =>
+            document.fonts ? document.fonts.load(HEADING_FONT, 'Vzdělávání') : null,
+          );
+          Promise.all([imageReady, fontReady]).then(show, show);
+        });
+      })();
+    </script>
   </head>
   <body>
     <a class="skip-link" href="#obsah">Přeskočit na obsah</a>
@@ -62,5 +106,12 @@ const socialImageAlt = `${SITE_AUTHOR} drží notebook s logem ${SITE_NAME}`;
       <slot />
     </main>
     <Footer />
+    <script>
+      // iOS browsers ignore user-scalable=no, so cancel their pinch gesture directly.
+      const preventZoom = (event: Event) => event.preventDefault();
+      for (const type of ['gesturestart', 'gesturechange', 'gestureend']) {
+        document.addEventListener(type, preventZoom, { passive: false });
+      }
+    </script>
   </body>
 </html>

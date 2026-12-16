@@ -1,0 +1,37 @@
+---
+// Hand-drawn decorations in the rose-gold highlight colour. Purely decorative.
+const DOODLES = {
+  squiggle: { viewBox: '0 0 200 20', path: 'M2 12c12-8 22-8 32 0s22 8 32 0 22-8 32 0 22 8 32 0 22-8 32 0 22 8 34 0' },
+  star: { viewBox: '0 0 40 40', path: 'M20 3c1 9 3 14 17 17-14 3-16 8-17 17-1-9-3-14-17-17 14-3 16-8 17-17z' },
+  plane: {
+    viewBox: '0 0 80 50',
+    path: 'M4 26L74 4 52 46 40 30zM40 30L74 4M4 26c-2 10 2 18 12 22',
+  },
+  pencil: { viewBox: '0 0 60 60', path: 'M10 50l4-14L42 8l10 10-28 28zM14 36l10 10M38 12l10 10' },
+} as const;
+
+interface Props {
+  name: keyof typeof DOODLES;
+  class?: string;
+  [attribute: `data-${string}`]: string;
+}
+
+// The rest carries the parent's style-scope attribute, so its scoped CSS can size this SVG.
+const { name, class: className, ...attrs } = Astro.props;
+const { viewBox, path } = DOODLES[name];
+---
+
+<svg
+  class:list={['doodle', `doodle--${name}`, className]}
+  viewBox={viewBox}
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+  {...attrs}
+  preserveAspectRatio={name === 'squiggle' ? 'none' : undefined}
+>
+  <path d={path} pathLength="1"></path>
+</svg>

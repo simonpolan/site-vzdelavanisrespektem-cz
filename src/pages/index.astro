@@ -1,14 +1,25 @@
 ---
 import { Image } from 'astro:assets';
 import { getCollection, render } from 'astro:content';
-import decorStrip from '../assets/decor-skolni-potreby.webp';
 import heroPhoto from '../assets/lucie-polanova.webp';
-import logo from '../assets/logo-lucie-polanova.png';
+import portrait from '../assets/lucie-portret.webp';
+import Doodle from '../components/Doodle.astro';
+import Icon from '../components/Icon.astro';
 import Layout from '../layouts/Layout.astro';
 import { CONTACT, SITE_AUTHOR, SITE_NAME } from '../site';
 
 const SLOGAN =
   'Respektuji, že jsme každý jiný a každý se potřebuje vzdělávat po svém. Otevírám prostor, kde je to možné.';
+// The words underlined with a hand-drawn squiggle in the hero.
+const SLOGAN_EMPHASIS = 'po svém';
+const [sloganStart, sloganEnd] = SLOGAN.split(SLOGAN_EMPHASIS);
+
+const contactOptions = [
+  { icon: 'mail', label: 'Napsat e-mail', value: CONTACT.email, href: `mailto:${CONTACT.email}` },
+  { icon: 'phone', label: 'Zavolat', value: CONTACT.phoneLabel, href: `tel:${CONTACT.phone}` },
+  { icon: 'facebook', label: 'Facebooková skupina', value: CONTACT.facebookGroupName, href: CONTACT.facebookGroup },
+  { icon: 'calendar', label: 'Termíny a rezervace', value: 'Rezervační systém', href: CONTACT.booking },
+] as const;
 
 const services = (await getCollection('sluzby')).sort((a, b) => a.data.order - b.data.order);
 const questions = await Promise.all(
@@ -28,28 +39,39 @@ const questions = await Promise.all(
       sizes="100vw"
       loading="eager"
       fetchpriority="high"
+      data-wait-for
     />
     <div class="hero__text">
+      <Doodle name="star" class="hero__star" />
       <h1>{SITE_NAME}</h1>
-      <p class="hero__slogan">{SLOGAN}</p>
+      <p class="hero__slogan">
+        {sloganStart}<span class="hero__emphasis">{SLOGAN_EMPHASIS}<Doodle name="squiggle" class="hero__squiggle" /></span
+        >{sloganEnd}
+      </p>
       <div class="buttons">
         <a class="button" href="#sluzby">Prohlédnout služby</a>
         <a class="button button--secondary" href="#kontakt">Kontakt</a>
       </div>
     </div>
+    <svg class="hero__wave" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 30c240-40 480-40 720 0s480 40 720 0v30H0z"></path>
+    </svg>
   </section>
 
   <section class="quote" aria-label="Citát">
-    <figure class="container">
+    <figure class="container reveal">
       <blockquote>„Pro život, ne pro školu se učíme.“</blockquote>
-      <figcaption>– Seneca</figcaption>
+      <figcaption>Seneca</figcaption>
     </figure>
   </section>
 
-  <section id="o-mne">
+  <section id="o-mne" class="section--tinted">
     <div class="container about">
-      <Image class="about__logo" src={logo} alt={`Logo ${SITE_AUTHOR} – ${SITE_NAME}`} width={476} />
-      <div>
+      <div class="about__photo reveal">
+        <Image src={portrait} alt={`Portrét: ${SITE_AUTHOR}`} widths={[400, 800]} sizes="(min-width: 48rem) 24rem, 80vw" />
+        <Doodle name="star" class="about__star" />
+      </div>
+      <div class="reveal">
         <p class="eyebrow">O mně</p>
         <h2>Proč jsem projekt založila</h2>
         <p>
@@ -63,26 +85,34 @@ const questions = await Promise.all(
     </div>
   </section>
 
-  <section id="sluzby" class="services">
+  <section id="sluzby">
     <div class="container">
-      <Image class="decor-strip" src={decorStrip} alt="" width={940} />
-      <p class="eyebrow">Služby</p>
-      <h2>Co nabízím</h2>
+      <div class="section-heading reveal">
+        <p class="eyebrow">Služby</p>
+        <h2>Co nabízím</h2>
+        <Doodle name="pencil" class="services__pencil" />
+      </div>
       <ul class="cards">
         {
-          services.map((service, index) => (
-            <li class="card">
-              <span class="card__number">{String(index + 1).padStart(2, '0')}</span>
-              <h3>
-                <a class="card__link" href={`sluzby/${service.id}/`}>
-                  {service.data.title}
-                </a>
-              </h3>
-              <p class="card__summary">{service.data.summary}</p>
-              <p class="card__price">{service.data.price}</p>
-              <span class="card__more" aria-hidden="true">
-                Více o službě →
+          services.map((service) => (
+            <li class:list={['card', `card--${service.data.tint}`, { 'card--featured': service.data.featured }, 'reveal']}>
+              <span class="card__icon">
+                <Icon name={service.data.icon} />
               </span>
+              <div class="card__body">
+                <h3>
+                  <a class="card__link" href={`sluzby/${service.id}/`}>
+                    {service.data.title}
+                  </a>
+                </h3>
+                <p class="card__summary">{service.data.summary}</p>
+                <p class="card__footer">
+                  <span class="card__price">{service.data.price}</span>
+                  <span class="card__more" aria-hidden="true">
+                    <Icon class="card__arrow" name="arrow-right" />
+                  </span>
+                </p>
+              </div>
             </li>
           ))
         }
@@ -90,11 +120,13 @@ const questions = await Promise.all(
     </div>
   </section>
 
-  <section id="dotazy">
-    <div class="container">
-      <p class="eyebrow">Časté dotazy</p>
-      <h2>Na co se často ptáte</h2>
-      <div class="faq">
+  <section id="dotazy" class="section--tinted">
+    <div class="container faq">
+      <div class="faq__heading reveal">
+        <p class="eyebrow">Časté dotazy</p>
+        <h2>Na co se často ptáte</h2>
+      </div>
+      <div class="faq__list reveal">
         {
           questions.map(({ data, Answer }) => (
             <details>
@@ -109,36 +141,47 @@ const questions = await Promise.all(
     </div>
   </section>
 
-  <section id="kontakt" class="contact">
+  <section id="kontakt">
     <div class="container">
-      <p class="eyebrow">Kontakt</p>
-      <h2>Napište mi nebo zavolejte</h2>
-      <p>{SITE_AUTHOR}</p>
-      <ul class="contact__list">
-        <li>E-mail: <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a></li>
-        <li>Telefon: <a href={`tel:${CONTACT.phone}`}>{CONTACT.phoneLabel}</a></li>
-        <li>Facebooková skupina: <a href={CONTACT.facebookGroup}>{CONTACT.facebookGroupName}</a></li>
-        <li>Termíny a rezervace: <a href={CONTACT.booking}>rezervační systém Reenio</a></li>
-      </ul>
-      <div class="buttons">
-        <a class="button" href={`mailto:${CONTACT.email}`}>Napsat e-mail</a>
-        <a class="button button--secondary" href={`tel:${CONTACT.phone}`}>Zavolat</a>
+      <div class="contact reveal">
+        <Doodle name="plane" class="contact__plane" />
+        <p class="eyebrow">Kontakt</p>
+        <h2>Napište mi nebo zavolejte</h2>
+        <ul class="contact__options">
+          {
+            contactOptions.map((option) => (
+              <li>
+                <a class="contact__option" href={option.href}>
+                  <span class="contact__icon">
+                    <Icon name={option.icon} />
+                  </span>
+                  <span>
+                    <span class="contact__label">{option.label}</span>
+                    <span class="contact__value">{option.value}</span>
+                  </span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
       </div>
     </div>
   </section>
 </Layout>
 
 <style>
+  /* Hero */
   .hero {
+    position: relative;
     display: grid;
-    border-top: 0;
-    padding-block: 0;
+    padding-block: 0 3rem;
     background: var(--color-hero-background);
   }
 
   .hero__photo {
     display: block;
     width: 100%;
+    color: transparent;
     height: auto;
     aspect-ratio: 4 / 3;
     object-fit: cover;
@@ -146,98 +189,207 @@ const questions = await Promise.all(
   }
 
   .hero__text {
-    padding: 2.5rem 1.25rem 3rem;
+    position: relative;
+    z-index: 1;
+    padding: 3.5rem 1.5rem 2rem;
+  }
+
+  .hero__star {
+    position: absolute;
+    inset-block-start: 1.5rem;
+    inset-inline-end: 1.5rem;
+    width: 2.25rem;
   }
 
   .hero__slogan {
-    margin-block-end: 2rem;
+    margin-block-end: 2.25rem;
     font-size: 1.25rem;
   }
 
+  .hero__emphasis {
+    position: relative;
+    white-space: nowrap;
+  }
+
+  .hero__squiggle {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: -0.45em;
+    width: 100%;
+    height: 0.5em;
+  }
+
+  .hero__squiggle :global(path) {
+    stroke-dasharray: 1;
+  }
+
+  .hero__wave {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: -1px;
+    width: 100%;
+    height: clamp(1.5rem, 4vw, 3.5rem);
+    fill: var(--color-background);
+  }
+
+  /* Quote */
   .quote {
-    background: var(--color-surface);
     text-align: center;
   }
 
   .quote figure {
+    position: relative;
     margin-block: 0;
   }
 
-  blockquote {
-    margin: 0 auto 1rem;
-    max-width: 40rem;
+  /* Oversized opening quote mark as a soft background ornament. */
+  .quote figure::before {
+    content: '“';
+    position: absolute;
+    inset-block-start: -0.55em;
+    inset-inline-start: 50%;
+    translate: -50%;
+    color: var(--tint-pink);
     font-family: var(--font-serif);
-    font-size: clamp(1.75rem, 4.5vw, 2.75rem);
+    font-size: clamp(9rem, 22vw, 16rem);
+    line-height: 1;
+    z-index: -1;
+  }
+
+  blockquote {
+    margin: 0 auto 1.25rem;
+    max-width: 44rem;
+    font-family: var(--font-serif);
+    font-size: clamp(2rem, 5vw, 3.25rem);
     font-style: italic;
-    line-height: 1.3;
+    line-height: 1.25;
     text-wrap: balance;
   }
 
   figcaption {
     color: var(--color-highlight);
-    letter-spacing: 0.08em;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-size: 0.875rem;
   }
 
+  /* About */
   .about {
     display: grid;
-    gap: 2.5rem;
+    gap: 3rem;
     align-items: center;
   }
 
-  .about__logo {
+  .about__photo {
+    position: relative;
+    justify-self: center;
+    width: min(80%, 24rem);
+  }
+
+  /* Pastel blob behind the round portrait. */
+  .about__photo::before {
+    content: '';
+    position: absolute;
+    inset: -6% -10% -4% -4%;
+    border-radius: 58% 42% 52% 48% / 45% 55% 45% 55%;
+    background: var(--tint-pink);
+    z-index: 0;
+  }
+
+  .about__photo img {
+    position: relative;
+    display: block;
     width: 100%;
-    max-width: 22rem;
     height: auto;
+    border-radius: 50%;
+  }
+
+  .about__star {
+    position: absolute;
+    inset-block-start: 2%;
+    inset-inline-end: -4%;
+    width: 2.75rem;
   }
 
   .about__signature {
+    margin-block-start: 1.5rem;
+    text-align: end;
     font-family: var(--font-serif);
-    font-size: 1.375rem;
+    font-size: 1.5rem;
     font-style: italic;
   }
 
-  .services {
-    background: var(--color-surface);
-  }
-
-  .services .decor-strip {
-    margin-block-end: 2.5rem;
+  /* Services */
+  .services__pencil {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    width: 3.5rem;
+    rotate: 12deg;
   }
 
   .cards {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
-    gap: 1.25rem;
+    gap: 1.5rem;
     max-width: none;
-    margin: 2rem 0 0;
+    margin: 0;
     padding: 0;
     list-style: none;
   }
 
   .card {
+    --card-tint: var(--tint-blue);
     position: relative;
     display: flex;
     flex-direction: column;
-    padding: 1.75rem;
-    border: 1px solid var(--color-border);
+    gap: 1.25rem;
+    padding: 2rem;
     border-radius: var(--radius);
+    background: var(--card-tint);
+  }
+
+  .card--blue {
+    --card-tint: var(--tint-blue);
+  }
+  .card--pink {
+    --card-tint: var(--tint-pink);
+  }
+  .card--yellow {
+    --card-tint: var(--tint-yellow);
+  }
+  .card--mint {
+    --card-tint: var(--tint-mint);
+  }
+  .card--lilac {
+    --card-tint: var(--tint-lilac);
+  }
+  .card--peach {
+    --card-tint: var(--tint-peach);
+  }
+
+  .card__icon {
+    display: grid;
+    place-items: center;
+    width: 4rem;
+    height: 4rem;
+    border-radius: 46% 54% 50% 50% / 55% 45% 55% 45%;
     background: var(--color-background);
-    transition: border-color 0.2s;
   }
 
-  .card:hover,
-  .card:focus-within {
-    border-color: var(--color-highlight);
+  .card__icon svg {
+    width: 2rem;
+    height: 2rem;
   }
 
-  .card__number {
-    color: var(--color-highlight);
-    font-family: var(--font-serif);
-    font-size: 1.125rem;
+  .card__body {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
   }
 
   .card h3 {
-    margin-block: 0.5rem 0.75rem;
+    margin-block-end: 0.5rem;
   }
 
   .card__link {
@@ -248,8 +400,18 @@ const questions = await Promise.all(
   .card__link::after {
     content: '';
     position: absolute;
+    z-index: 1;
     inset: 0;
     border-radius: var(--radius);
+  }
+
+  .card:focus-within {
+    outline: 3px solid var(--color-highlight);
+    outline-offset: 3px;
+  }
+
+  .card__link:focus-visible {
+    outline: none;
   }
 
   .card__summary {
@@ -258,19 +420,52 @@ const questions = await Promise.all(
     font-size: 1rem;
   }
 
+  .card__footer {
+    max-width: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin: 0;
+  }
+
   .card__price {
-    margin-block: 0 1rem;
     font-weight: 600;
   }
 
-  .card__more {
-    color: var(--color-highlight);
-    font-size: 0.9375rem;
+  .card:hover {
+    background: color-mix(in srgb, var(--card-tint), var(--color-text) 4%);
+    box-shadow: 0 1rem 2rem rgb(27 26 29 / 0.07);
   }
 
+  .card:hover .card__icon {
+    box-shadow: 0 0 0 0.4rem rgb(255 255 255 / 0.55);
+  }
+
+  .card__more {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 2.5rem;
+    height: 2.5rem;
+    overflow: hidden;
+    border-radius: 50%;
+    background: var(--color-accent);
+    color: var(--color-accent-text);
+  }
+
+  .card__arrow {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  /* FAQ */
   .faq {
-    max-width: var(--text-width);
-    margin-block-start: 2rem;
+    display: grid;
+    gap: 2rem;
+  }
+
+  .faq__list {
     border-top: 1px solid var(--color-border);
   }
 
@@ -278,32 +473,131 @@ const questions = await Promise.all(
     border-bottom: 1px solid var(--color-border);
   }
 
+  details::details-content {
+    block-size: 0;
+    overflow: clip;
+  }
+
+  details[open]::details-content {
+    block-size: auto;
+  }
+
   summary {
-    padding-block: 1rem;
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    justify-content: space-between;
+    padding-block: 1.25rem;
     font-family: var(--font-serif);
     font-size: 1.25rem;
+    list-style: none;
     cursor: pointer;
   }
 
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  /* A plus drawn from two centred bars, so it turns into a cross exactly in place. */
+  summary::after {
+    content: '';
+    flex-shrink: 0;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background:
+      linear-gradient(var(--color-highlight), var(--color-highlight)) center / 0.75rem 2px no-repeat,
+      linear-gradient(var(--color-highlight), var(--color-highlight)) center / 2px 0.75rem no-repeat,
+      var(--color-background);
+  }
+
+  details[open] summary::after {
+    rotate: 45deg;
+  }
+
   .faq__answer {
-    padding-block-end: 1rem;
+    padding-block-end: 1.25rem;
     color: var(--color-text-muted);
   }
 
-  .contact__list {
+  /* Contact */
+  .contact {
+    position: relative;
+    max-width: 46rem;
+    margin-inline: auto;
+    padding: clamp(2.5rem, 6vw, 4rem) clamp(0.75rem, 5vw, 4rem);
+    border-radius: calc(var(--radius) * 1.5);
+    background: var(--color-hero-background);
+    text-align: center;
+  }
+
+  .contact p {
+    margin-inline: auto;
+  }
+
+  .contact__plane {
+    position: absolute;
+    inset-block-start: -1.75rem;
+    inset-inline-end: 1.5rem;
+    width: 5rem;
+  }
+
+  .contact__options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: 0.75rem;
+    max-width: none;
+    margin: 2rem 0 0;
     padding: 0;
     list-style: none;
+    text-align: start;
   }
 
-  .contact__list li {
-    padding-block: 0.25rem;
+  .contact__option {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    height: 100%;
+    padding: 1rem;
+    border-radius: var(--radius);
+    background: var(--color-background);
+    text-decoration: none;
   }
 
-  .contact .buttons {
-    margin-block-start: 1.5rem;
+  .contact__icon {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    background: var(--tint-pink);
+    color: var(--color-highlight);
+  }
+
+  .contact__icon svg {
+    width: 1.375rem;
+    height: 1.375rem;
+  }
+
+  .contact__label {
+    display: block;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .contact__value {
+    display: block;
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
+    overflow-wrap: anywhere;
   }
 
   @media (min-width: 48rem) {
+    .hero {
+      padding-block-end: 0;
+    }
+
     .hero__photo,
     .hero__text {
       grid-area: 1 / 1;
@@ -324,12 +618,110 @@ const questions = await Promise.all(
       align-self: center;
       width: 44%;
       max-width: 34rem;
-      padding-inline-start: max(1.25rem, 5vw);
+      padding-inline-start: max(1.5rem, 5vw);
+    }
+
+    .hero__star {
+      inset-block-start: -2.5rem;
+      inset-inline-end: 10%;
     }
 
     .about {
       grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      gap: 5rem;
+    }
+
+    .card--featured {
+      grid-column: 1 / -1;
+      flex-direction: row;
+      align-items: center;
+      gap: 2.5rem;
+      padding: 2.5rem 3rem;
+    }
+
+    .card--featured .card__icon {
+      flex-shrink: 0;
+      width: 7rem;
+      height: 7rem;
+    }
+
+    .card--featured .card__icon svg {
+      width: 3.5rem;
+      height: 3.5rem;
+    }
+
+    .card--featured h3 {
+      font-size: 1.875rem;
+    }
+
+    .faq {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
       gap: 4rem;
+      align-items: start;
+    }
+
+    .faq__heading {
+      position: sticky;
+      inset-block-start: 6rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hero__squiggle :global(path) {
+      animation: draw 1.2s 0.5s var(--ease-out) both;
+    }
+
+    .hero__star,
+    .about__star,
+    .contact__plane {
+      animation: float 6s ease-in-out infinite;
+    }
+
+    /* Hover feedback stays in place: no element changes position or size. */
+    .card {
+      transition:
+        background-color 0.35s var(--ease-out),
+        box-shadow 0.35s var(--ease-out);
+    }
+
+    .card__icon {
+      transition: box-shadow 0.35s var(--ease-out);
+    }
+
+    /* The arrow slides out to the right and back in from the left; the circle stays put. */
+    .card:hover .card__arrow {
+      animation: arrow-through 0.5s var(--ease-out);
+    }
+
+    .contact__option {
+      transition:
+        transform 0.3s var(--ease-out),
+        box-shadow 0.3s var(--ease-out);
+    }
+
+    .contact__option:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 0.75rem 1.5rem rgb(27 26 29 / 0.08);
+    }
+
+
+    details::details-content {
+      transition:
+        block-size 0.4s var(--ease-out),
+        content-visibility 0.4s allow-discrete;
+    }
+
+    summary::after {
+      transition: rotate 0.3s var(--ease-out);
+    }
+  }
+
+  @keyframes arrow-through {
+    45% {
+      translate: 150%;
+    }
+    46% {
+      translate: -150%;
     }
   }
 </style>

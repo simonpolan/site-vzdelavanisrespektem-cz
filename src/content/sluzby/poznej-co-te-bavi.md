@@ -3,6 +3,8 @@ title: Poznej, co tě baví
 order: 5
 summary: Kroužek pro všechny děti, které ještě nemají úplně jasno, jakým směrem se vydat.
 price: 3 450 Kč za 15 lekcí
+icon: palette
+tint: pink
 place: Rakovník
 audience: Hlavně předškoláci, vítáni jsou i mladší a starší
 primary:

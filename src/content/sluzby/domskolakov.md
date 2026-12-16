@@ -3,6 +3,9 @@ title: Domškolákov
 order: 1
 summary: Online projekt, kde najdete řadu úkolů, které rozvíjí osobnost každého školáka.
 price: 250 Kč za měsíc
+icon: laptop
+tint: blue
+featured: true
 place: Online
 audience: 1. i 2. stupeň ZŠ – děti, rodiče i učitelé
 primary:

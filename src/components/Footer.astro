@@ -1,36 +1,130 @@
 ---
-import { CONTACT, SITE_AUTHOR } from '../site';
+import { Image } from 'astro:assets';
+import logo from '../assets/logo-lucie-polanova.png';
+import { CONTACT, SITE_AUTHOR, SITE_NAME } from '../site';
+import Icon from './Icon.astro';
 
-const currentYear = new Date().getFullYear();
+// Year at build time; the script below swaps in the visitor's current year.
+const buildYear = new Date().getFullYear();
+
+const links = [
+  { icon: 'mail', label: 'E-mail', href: `mailto:${CONTACT.email}` },
+  { icon: 'phone', label: 'Telefon', href: `tel:${CONTACT.phone}` },
+  { icon: 'facebook', label: 'Facebook', href: CONTACT.facebookGroup },
+] as const;
 ---
 
 <footer>
   <div class="container footer__inner">
-    <p>© {currentYear} {SITE_AUTHOR}</p>
-    <p>
-      <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
-      · <a href={`tel:${CONTACT.phone}`}>{CONTACT.phoneLabel}</a>
-    </p>
+    <Image class="footer__logo" src={logo} alt={`${SITE_AUTHOR} – ${SITE_NAME}`} width={320} />
+    <ul class="footer__links">
+      {
+        links.map((link) => (
+          <li>
+            <a class="footer__link" href={link.href}>
+              <span class="footer__icon">
+                <Icon name={link.icon} />
+              </span>
+              {link.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
   </div>
+  <p class="container footer__copyright">© <span data-current-year>{buildYear}</span> {SITE_AUTHOR}</p>
 </footer>
+
+<script>
+  for (const element of document.querySelectorAll('[data-current-year]')) {
+    element.textContent = String(new Date().getFullYear());
+  }
+</script>
 
 <style>
   footer {
     border-top: 1px solid var(--color-border);
     color: var(--color-text-muted);
-    font-size: 1rem;
+    font-size: 0.9375rem;
   }
 
+  /* Centred stack on phones; logo left and links right from tablet up. */
   .footer__inner {
     display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 2rem;
+    flex-direction: column;
+    gap: 1.5rem 3rem;
     align-items: center;
     justify-content: space-between;
-    padding-block: 2rem;
+    padding-block: 2.5rem 1.5rem;
   }
 
-  p {
+  .footer__logo {
+    width: 10rem;
+    height: auto;
+  }
+
+  .footer__links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1.25rem;
     margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .footer__link {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    align-items: center;
+    color: var(--color-text-muted);
+    text-decoration: none;
+  }
+
+  .footer__icon {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    background: var(--color-hero-background);
+    color: var(--color-accent);
+  }
+
+  .footer__icon svg {
+    width: 1.375rem;
+    height: 1.375rem;
+  }
+
+  .footer__link:hover .footer__icon {
+    background: var(--color-accent);
+    color: var(--color-accent-text);
+  }
+
+  .footer__copyright {
+    margin-block: 0;
+    padding-block-end: 2rem;
+    max-width: var(--content-width);
+    font-size: 0.875rem;
+    text-align: center;
+  }
+
+  @media (min-width: 48rem) {
+    .footer__inner {
+      flex-direction: row;
+    }
+
+    .footer__copyright {
+      text-align: start;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .footer__icon {
+      transition:
+        background-color 0.3s,
+        color 0.3s;
+    }
   }
 </style>
