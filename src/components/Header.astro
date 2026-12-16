@@ -1,0 +1,63 @@
+---
+import { NAVIGATION, SITE_NAME } from '../site';
+
+interface Props {
+  rootPath: string;
+}
+
+const { rootPath } = Astro.props;
+---
+
+<header>
+  <div class="container header__inner">
+    <a class="header__brand" href={rootPath}>{SITE_NAME}</a>
+    <nav aria-label="Hlavní navigace">
+      <ul>
+        {NAVIGATION.map(({ id, label }) => <li><a href={`${rootPath}#${id}`}>{label}</a></li>)}
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<style>
+  header {
+    background: var(--color-hero-background);
+  }
+
+  .header__inner {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 2rem;
+    align-items: center;
+    justify-content: space-between;
+    padding-block: 1rem;
+  }
+
+  .header__brand {
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  nav a {
+    display: inline-block;
+    padding-block: 0.5rem;
+    font-size: 1rem;
+    text-decoration: none;
+  }
+
+  nav a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--color-highlight);
+  }
+</style>

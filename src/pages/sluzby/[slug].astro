@@ -1,0 +1,192 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection, render } from 'astro:content';
+import decorStrip from '../../assets/decor-skolni-potreby.webp';
+import Layout from '../../layouts/Layout.astro';
+import { getRootPath } from '../../paths';
+import { CONTACT } from '../../site';
+
+export async function getStaticPaths() {
+  const services = (await getCollection('sluzby')).sort((a, b) => a.data.order - b.data.order);
+  return services.map((service) => ({
+    params: { slug: service.id },
+    props: { service, others: services.filter((other) => other.id !== service.id) },
+  }));
+}
+
+const { service, others } = Astro.props;
+const { Content } = await render(service);
+const { title, summary, price, place, audience, primary, secondary } = service.data;
+const rootPath = getRootPath(Astro.url.pathname, Astro.routePattern);
+
+const facts = [
+  { label: 'Cena', value: price },
+  { label: 'Kde', value: place },
+  { label: 'Pro koho', value: audience },
+].filter((fact) => fact.value);
+---
+
+<Layout title={title} description={summary}>
+  <article>
+    <div class="container">
+      <Image class="decor-strip" src={decorStrip} alt="" width={940} />
+      <p class="eyebrow"><a href={`${rootPath}#sluzby`}>Služby</a></p>
+      <h1>{title}</h1>
+      <p class="lead">{summary}</p>
+
+      <div class="layout">
+        <div class="prose">
+          <Content />
+        </div>
+
+        <aside aria-label="Praktické informace">
+          <dl>
+            {
+              facts.map((fact) => (
+                <div>
+                  <dt>{fact.label}</dt>
+                  <dd>{fact.value}</dd>
+                </div>
+              ))
+            }
+          </dl>
+          <div class="buttons">
+            <a class="button" href={primary.href}>{primary.label}</a>
+            {secondary && <a class="button button--secondary" href={secondary.href}>{secondary.label}</a>}
+          </div>
+          <p class="aside__contact">
+            Máte dotaz? <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>{' nebo '}<a
+              href={`tel:${CONTACT.phone}`}>{CONTACT.phoneLabel}</a
+            >
+          </p>
+        </aside>
+      </div>
+    </div>
+  </article>
+
+  <section class="others" aria-labelledby="dalsi-sluzby">
+    <div class="container">
+      <h2 id="dalsi-sluzby">Další služby</h2>
+      <ul>
+        {
+          others.map((other) => (
+            <li>
+              <a href={`${rootPath}sluzby/${other.id}/`}>{other.data.title}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  article {
+    padding-block: 2.5rem 4rem;
+  }
+
+  article .decor-strip {
+    margin-block-end: 2.5rem;
+  }
+
+  .eyebrow a {
+    color: inherit;
+  }
+
+  .lead {
+    font-size: 1.25rem;
+    color: var(--color-text-muted);
+  }
+
+  .layout {
+    display: grid;
+    gap: 2.5rem;
+    margin-block-start: 2.5rem;
+  }
+
+  .prose :global(h2) {
+    margin-block-start: 2.5rem;
+    font-size: 1.5rem;
+  }
+
+  .prose :global(li) {
+    padding-block: 0.125rem;
+  }
+
+  aside {
+    align-self: start;
+    padding: 1.75rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+  }
+
+  dl {
+    margin: 0 0 1.5rem;
+  }
+
+  dl div + div {
+    margin-block-start: 1rem;
+  }
+
+  dt {
+    color: var(--color-highlight);
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 600;
+  }
+
+  aside .buttons {
+    flex-direction: column;
+  }
+
+  aside .button {
+    text-align: center;
+  }
+
+  .aside__contact {
+    margin-block: 1.5rem 0;
+    color: var(--color-text-muted);
+    font-size: 0.9375rem;
+  }
+
+  .others ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    max-width: none;
+    padding: 0;
+    list-style: none;
+  }
+
+  .others a {
+    display: inline-block;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    font-size: 1rem;
+    text-decoration: none;
+  }
+
+  .others a:hover {
+    border-color: var(--color-highlight);
+  }
+
+  @media (min-width: 56rem) {
+    .layout {
+      grid-template-columns: minmax(0, 1fr) 20rem;
+      gap: 4rem;
+    }
+
+    aside {
+      position: sticky;
+      inset-block-start: 1.5rem;
+    }
+  }
+</style>

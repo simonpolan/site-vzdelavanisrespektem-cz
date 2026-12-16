@@ -1,15 +1,23 @@
+@import '@fontsource-variable/playfair-display';
+@import '@fontsource-variable/playfair-display/wght-italic.css';
+
 :root {
   --color-background: #ffffff;
-  --color-text: #22302c;
-  --color-accent: #1f6653;
+  --color-surface: #faf9fc;
+  --color-text: #232125;
+  --color-text-muted: #5d5a62;
+  /* Black of the logo and of Lucie's outfit in the hero photo. */
+  --color-accent: #1b1a1d;
   --color-accent-text: #ffffff;
-  --color-border: #d9e2de;
+  --color-border: #e2e0e8;
   /* Matches the light grey background of the hero photo. */
   --color-hero-background: #f0eff6;
   /* Rose gold of the laptop in the hero photo. */
   --color-highlight: #a9795f;
-  --content-width: 64rem;
+  --font-serif: 'Playfair Display Variable', Georgia, serif;
+  --content-width: 68rem;
   --text-width: 42rem;
+  --radius: 0.75rem;
 }
 
 *,
@@ -20,6 +28,7 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 1rem;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -38,30 +47,42 @@ body {
 }
 
 h1,
-h2 {
+h2,
+h3 {
   margin: 0 0 1rem;
+  font-family: var(--font-serif);
+  font-weight: 600;
   line-height: 1.2;
   text-wrap: balance;
 }
 
 h1 {
-  font-size: clamp(2rem, 6vw, 3.5rem);
+  font-size: clamp(2.25rem, 6vw, 3.75rem);
 }
 
 h2 {
-  font-size: clamp(1.5rem, 4vw, 2rem);
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
 }
 
-p {
+h3 {
+  font-size: 1.375rem;
+}
+
+p,
+ul,
+ol {
   max-width: var(--text-width);
 }
 
 a {
   color: var(--color-accent);
+  text-decoration-color: var(--color-highlight);
+  text-underline-offset: 0.2em;
 }
 
-a:focus-visible {
-  outline: 3px solid var(--color-accent);
+a:focus-visible,
+summary:focus-visible {
+  outline: 3px solid var(--color-highlight);
   outline-offset: 3px;
 }
 
@@ -72,17 +93,52 @@ a:focus-visible {
 }
 
 section {
-  padding-block: 3.5rem;
+  padding-block: 4rem;
   border-top: 1px solid var(--color-border);
+}
+
+.eyebrow {
+  margin: 0 0 0.5rem;
+  color: var(--color-highlight);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
 }
 
 .button {
   display: inline-block;
   padding: 0.75rem 1.5rem;
-  border-radius: 0.5rem;
+  border: 1px solid var(--color-accent);
+  border-radius: 999px;
   background: var(--color-accent);
   color: var(--color-accent-text);
+  font-size: 1rem;
   text-decoration: none;
+}
+
+.button--secondary {
+  background: transparent;
+  color: var(--color-accent);
+}
+
+.button:hover {
+  border-color: var(--color-highlight);
+}
+
+.decor-strip {
+  display: block;
+  width: 100%;
+  height: 0.75rem;
+  object-fit: cover;
+  object-position: right center;
+  border-radius: 999px;
 }
 
 .skip-link {

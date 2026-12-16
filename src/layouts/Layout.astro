@@ -3,6 +3,7 @@ import { getImage } from 'astro:assets';
 import '../styles/global.css';
 import heroPhoto from '../assets/lucie-polanova.webp';
 import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
 import { getRootPath } from '../paths';
 import { HIDE_FROM_SEARCH, SITE_AUTHOR, SITE_NAME } from '../site';
 
@@ -56,6 +57,7 @@ const socialImageAlt = `${SITE_AUTHOR} drží notebook s logem ${SITE_NAME}`;
   </head>
   <body>
     <a class="skip-link" href="#obsah">Přeskočit na obsah</a>
+    <Header rootPath={rootPath} />
     <main id="obsah">
       <slot />
     </main>
